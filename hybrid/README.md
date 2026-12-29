@@ -42,3 +42,17 @@ Never commit real values. The endpoint must accept an OpenAI-compatible `/chat/c
 - Chat history currently lives only in the open browser tab.
 - NOVE Core does not yet have a dedicated conversation-tuned architecture.
 - A provider connection is required for the stronger primary engine.
+
+
+## Deploy a prototype on Render
+
+The repository includes a `render.yaml` Blueprint for a free web service.
+
+1. A parent or guardian should manage the hosting account if the provider's age terms require it. Do not enter false age details.
+2. In Render, choose **New → Blueprint** and connect this GitHub repository.
+3. Review the service settings from `render.yaml` and deploy the `nove-ai` service.
+4. Once deployment finishes, open the generated `.onrender.com` URL.
+
+The app can serve its interface without a model provider configured. Chat replies will remain unavailable until a compatible model endpoint is added securely as server environment variables. Do not add a payment method or paid usage. The free service may sleep when idle and take time to wake up.
+
+The free deployment is a prototype, not production-ready: it has no user accounts, persistent chat storage, or production-grade abuse protection. Never enter private or sensitive information.
