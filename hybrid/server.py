@@ -170,9 +170,10 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
         if self.path == "/api/health":
-            configured = all(os.environ.get(k) for k in (
-                "NOVE_CHAT_COMPLETIONS_URL", "NOVE_API_KEY", "NOVE_MODEL"
-            ))
+            configured = (
+                all(os.environ.get(k) for k in ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"))
+                or all(os.environ.get(k) for k in ("NOVE_CHAT_COMPLETIONS_URL", "NOVE_API_KEY", "NOVE_MODEL"))
+            )
             self.send_json(200, {
                 "status": "ready" if configured else "setup_required",
                 "primary_engine": "NOVE Intelligence" if configured else "not_configured",
@@ -206,8 +207,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(400, {"error": "The last message must be a user message."})
                 return
 
-            answer = external_chat(messages)
-            engine = "NOVE Intelligence"
+            answer = cloudflare_chat(messages)
+            engine = "NOVE Intelligence · Cloudflare AI"
+            if answer is None:
+                answer = external_chat(messages)
+                engine = "NOVE Intelligence"
             if answer is None:
                 answer = core_chat(messages)
                 engine = "NOVE Core (experimental)"
