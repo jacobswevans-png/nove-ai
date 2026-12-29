@@ -57,17 +57,3 @@ The app can serve its interface without a model provider configured. Chat replie
 
 The free deployment is a prototype, not production-ready: it has no user accounts, persistent chat storage, or production-grade abuse protection. Never enter private or sensitive information.
 
-
-## Cloudflare Workers AI API
-
-The server supports Cloudflare Workers AI through its REST API. Configure these variables in the backend host's secret/environment settings:
-
-- `CLOUDFLARE_ACCOUNT_ID`
-- `CLOUDFLARE_API_TOKEN`
-- `CLOUDFLARE_MODEL` (defaults to `@cf/zai-org/glm-4.7-flash`)
-
-The API token must be restricted to the minimum permissions needed for Workers AI inference and must never be placed in the browser or committed to Git. Cloudflare currently documents a free allocation of 10,000 Neurons per day on Workers Free; when the allocation is exhausted, requests fail on the Free plan. Do not upgrade to a paid plan or add billing details for this project. Model availability and free eligibility can change, so verify the chosen model in the live Cloudflare dashboard and documentation.
-
-**Account eligibility:** Cloudflare's privacy policy says its services are not intended for individuals under 16. Anyone under that age must not create or use a Cloudflare account for this project. A parent or guardian should review the current terms and make any account decision independently; adult involvement does not override an age restriction.
-
-To configure the provider, use the Cloudflare account's own dashboard to obtain the account ID and create a narrowly scoped API token. Never send the token in chat. If this provider is not available under the account's terms, leave these variables blank and keep the prototype in demo/setup mode.
