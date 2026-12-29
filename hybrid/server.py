@@ -24,10 +24,10 @@ SYSTEM_PROMPT = (
 
 
 def external_chat(messages):
-    endpoint = os.environ.get("NOVE_CHAT_COMPLETIONS_URL", "").strip()
+    endpoint = os.environ.get("NOVE_CHAT_COMPLETIONS_URL", "https://gen.pollinations.ai/v1/chat/completions").strip()
     api_key = os.environ.get("NOVE_API_KEY", "").strip()
     model = os.environ.get("NOVE_MODEL", "").strip()
-    if not endpoint or not api_key or not model:
+    if not api_key or not model:
         return None
 
     payload = {
@@ -129,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/health":
             configured = all(os.environ.get(k) for k in (
-                "NOVE_CHAT_COMPLETIONS_URL", "NOVE_API_KEY", "NOVE_MODEL"
+                "NOVE_API_KEY", "NOVE_MODEL"
             ))
             self.send_json(200, {
                 "status": "ready" if configured else "setup_required",
