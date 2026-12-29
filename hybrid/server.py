@@ -12,6 +12,8 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
+import sys
+sys.path.insert(0, str(ROOT))
 UI_FILE = Path(__file__).resolve().parent / "index.html"
 MAX_BODY = 64_000
 SYSTEM_PROMPT = (
