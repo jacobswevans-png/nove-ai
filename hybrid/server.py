@@ -186,7 +186,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    host = os.environ.get("NOVE_HOST", "127.0.0.1")
+    host = os.environ.get("NOVE_HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", os.environ.get("NOVE_PORT", "8000")))
     print(f"NOVE AI hybrid server running at http://{host}:{port}")
     ThreadingHTTPServer((host, port), Handler).serve_forever()
