@@ -57,3 +57,19 @@ The app can serve its interface without a model provider configured. Chat replie
 
 The free deployment is a prototype, not production-ready: it has no user accounts, persistent chat storage, or production-grade abuse protection. Never enter private or sensitive information.
 
+
+
+## Pollinations API setup (NOVE Intelligence)
+
+The server defaults to the Pollinations OpenAI-compatible endpoint:
+`https://gen.pollinations.ai/v1/chat/completions`.
+
+1. Review the current [Pollinations Terms](https://pollinations.ai/terms) and [Privacy Policy](https://pollinations.ai/privacy). The privacy policy says the service is for users aged 16+.
+2. Create a Pollinations account only if eligible under the current terms, then create a server-side secret API key at [Pollinations key dashboard](https://enter.pollinations.ai/keys).
+3. In the model catalogue, select a text model that is explicitly marked **Free**. Model prices and availability can change.
+4. Pollinations says creating a first API key automatically adds $0.25 in Quest balance; free models still require a positive eligible balance. Free model requests are zero-generation-cost, with limits of 20 requests per minute and 2,000 per rolling 24 hours. Do not add a payment method, buy credits, or choose a paid model.
+5. Store the key in the backend host's secret environment settings as `NOVE_API_KEY`; set `NOVE_MODEL` to the exact ID of the model marked Free. The endpoint variable is already defaulted and usually does not need changing.
+
+Never put the secret key in `index.html`, browser JavaScript, a public repository, or this chat. If the free model catalogue shows no eligible model or the account has no eligible Quest balance, stop rather than enabling paid usage.
+
+The API is now wired into the backend, but it will not answer until the key and a currently Free model ID are configured. Hosting is still a separate requirement.
