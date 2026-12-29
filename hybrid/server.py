@@ -61,6 +61,49 @@ def external_chat(messages):
         raise RuntimeError("The model provider returned an unexpected response format.") from exc
 
 
+
+def cloudflare_chat(messages):
+    """Call Cloudflare Workers AI using server-side credentials."""
+    account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+    api_token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+    model = os.environ.get("CLOUDFLARE_MODEL", "@cf/zai-org/glm-4.7-flash").strip()
+    if not account_id or not api_token:
+        return None
+
+    endpoint = (
+        "https://api.cloudflare.com/client/v4/accounts/"
+        + account_id + "/ai/run/" + model
+    )
+    payload = {
+        "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + messages,
+        "max_tokens": 700,
+    }
+    request = urllib.request.Request(
+        endpoint,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_token}",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        answer = result.get("result", {}).get("response")
+        if isinstance(answer, str) and answer.strip():
+            return answer.strip()
+        errors = result.get("errors") or []
+        detail = errors[0].get("message") if errors and isinstance(errors[0], dict) else None
+        raise RuntimeError(detail or "Cloudflare returned an unexpected response.")
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(1000).decode("utf-8", errors="replace")
+        raise RuntimeError(f"Cloudflare AI returned HTTP {exc.code}: {detail}") from exc
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise RuntimeError(f"Could not reach Cloudflare AI: {exc}") from exc
+    except (KeyError, TypeError, json.JSONDecodeError) as exc:
+        raise RuntimeError("Cloudflare AI returned an unexpected response format.") from exc
+
 def core_chat(messages):
     checkpoint_path = ROOT / "checkpoints" / "nove-small.pt"
     if not checkpoint_path.exists():
