@@ -49,3 +49,24 @@ The training script automatically uses a CUDA GPU when one is available; otherwi
 ## Licence
 
 No licence has been added yet. All rights remain with the respective authors unless a licence is added.
+
+
+## Build a more varied starter corpus
+
+The repository includes `build_dataset.py`, which creates a deduplicated, original educational starter corpus with explanations and short dialogue examples.
+
+In Colab, after pulling the latest changes, run:
+
+```python
+!python build_dataset.py
+```
+
+Inspect the character and paragraph counts printed by the script. This corpus is still small compared with the data needed for a broadly capable language model. Add more original or licensed material before attempting long training runs.
+
+For a quick CPU-friendly experiment:
+
+```python
+!python train.py --input data/training.txt --steps 150 --batch-size 4 --block-size 128 --eval-interval 25 --eval-batches 3
+```
+
+For a longer experiment, first select a GPU runtime if one is available, then increase the steps gradually. Free GPU availability is not guaranteed. Keep the dataset fixed when comparing two training runs, and test on prompts that are not copied from the training text.
