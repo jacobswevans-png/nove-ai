@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10101a">
+<title>NOVE AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0b12;--panel:#141421;--panel2:#1b1b2a;--line:#29293b;--text:#f4f3fb;--muted:#a4a2b8;--accent:#a78bfa;--accent2:#7c3aed}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#272044 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.shell{max-width:900px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:0 18px}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.12em}.mark{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#c4b5fd,#6d28d9);display:grid;place-items:center;color:#160d2b;font-weight:900}
+.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#eab308}
+main{flex:1;display:flex;flex-direction:column;padding:28px 0 18px}
+.welcome{text-align:center;margin:auto auto 28px;max-width:560px}.welcome h1{font-size:clamp(30px,7vw,48px);margin:0 0 8px;letter-spacing:-.04em}.welcome p{color:var(--muted);margin:0}
+.messages{width:100%;display:flex;flex-direction:column;gap:18px;padding-bottom:22px}
+.msg{max-width:86%;padding:14px 16px;border:1px solid var(--line);border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#29213f;border-color:#514071}.assistant{align-self:flex-start;background:var(--panel)}.engine{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 18%);padding:18px 0 14px}.input-wrap{display:flex;gap:10px;align-items:flex-end;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 40px #0005}
+textarea{flex:1;resize:none;max-height:160px;min-height:44px;background:transparent;border:0;outline:0;color:var(--text);font:inherit;padding:10px 8px}button{border:0;border-radius:14px;background:linear-gradient(135deg,#a78bfa,#7c3aed);color:white;font-weight:700;padding:12px 17px;min-height:44px}button:disabled{opacity:.45}
+.hint{text-align:center;font-size:11px;color:var(--muted);margin:10px 0 0}.notice{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 4px}
+@media(max-width:600px){.shell{padding:0 12px}.msg{max-width:94%}.welcome{margin-top:22vh}.input-wrap{border-radius:17px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="brand"><span class="mark">N</span><span>NOVE AI</span></div><div class="status"><span class="dot" id="dot"></span><span id="status">Checking engine…</span></div></header>
+<main>
+<section class="welcome" id="welcome"><h1>What can I help with?</h1><p>A new kind of intelligence, built as NOVE.</p></section>
+<section class="messages" id="messages" aria-live="polite"></section>
+<div class="composer"><div class="input-wrap"><textarea id="prompt" rows="1" placeholder="Message NOVE AI…" aria-label="Message NOVE AI"></textarea><button id="send">Send</button></div><p class="hint">NOVE AI can make mistakes. Check important information.</p></div>
+<p class="notice">NOVE Intelligence uses a configured model provider. NOVE Core is an experimental model trained in this project.</p>
+</main>
+</div>
+<script>
+const messagesEl=document.getElementById('messages'),promptEl=document.getElementById('prompt'),sendBtn=document.getElementById('send'),welcome=document.getElementById('welcome');
+const history=[];
+function addMessage(role,text,engine){const box=document.createElement('div');box.className='msg '+role;if(engine){const tag=document.createElement('div');tag.className='engine';tag.textContent=engine;box.appendChild(tag)}const body=document.createElement('div');body.textContent=text;box.appendChild(body);messagesEl.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
+async function health(){try{const r=await fetch('/api/health');const d=await r.json();const dot=document.getElementById('dot');const status=document.getElementById('status');if(d.status==='ready'){dot.style.background='#34d399';status.textContent='NOVE Intelligence ready'}else if(d.core_checkpoint){dot.style.background='#f59e0b';status.textContent='NOVE Core experimental'}else{status.textContent='Engine setup required'}}catch{document.getElementById('status').textContent='Server unavailable'}}
+async function send(){const text=promptEl.value.trim();if(!text||sendBtn.disabled)return;history.push({role:'user',content:text});addMessage('user',text);welcome.style.display='none';promptEl.value='';promptEl.style.height='44px';sendBtn.disabled=true;const pending=document.createElement('div');pending.className='msg assistant';pending.textContent='NOVE is thinking…';messagesEl.appendChild(pending);try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});const d=await r.json();pending.remove();if(!r.ok)throw new Error(d.error||'Request failed');history.push({role:'assistant',content:d.reply});addMessage('assistant',d.reply,d.engine)}catch(e){pending.remove();addMessage('assistant',e.message+'\n\nYour message has not been answered. Check the model connection and try again.');history.pop()}finally{sendBtn.disabled=false;promptEl.focus()}}
+sendBtn.addEventListener('click',send);promptEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});promptEl.addEventListener('input',()=>{promptEl.style.height='44px';promptEl.style.height=Math.min(promptEl.scrollHeight,160)+'px'});health();
+</script>
+</body></html>
